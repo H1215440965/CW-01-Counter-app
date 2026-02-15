@@ -12,173 +12,174 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  ThemeMode _themeMode = ThemeMode.light;
+  bool _isDarkMode = false;
 
-  void setThemeMode(ThemeMode mode) {
+  void _toggleTheme() {
     setState(() {
-      _themeMode = mode;
+      _isDarkMode = !_isDarkMode;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool isDark = _themeMode == ThemeMode.dark;
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Theme Demo',
-      themeMode: _themeMode,
+      theme: _isDarkMode ? ThemeData.dark() : ThemeData.light(),
+      home: MyHomePage(toggleTheme: _toggleTheme),
+    );
+  }
+}
 
-      theme: ThemeData(
-        primarySwatch: Colors.blueGrey,
-        scaffoldBackgroundColor: Colors.grey[200],
+class MyHomePage extends StatefulWidget {
+  final VoidCallback toggleTheme;
+
+  const MyHomePage({super.key, required this.toggleTheme});
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage>
+    with SingleTickerProviderStateMixin {
+
+  int _counter = 0;
+  bool _isFirstImage = true;
+
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 500),
+      vsync: this,
+    );
+
+    _animation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _increment() {
+    setState(() {
+      _counter++;
+    });
+  }
+
+  void _decrement() {
+    if (_counter > 0) {
+      setState(() {
+        _counter--;
+      });
+    }
+  }
+
+  void _reset() {
+    setState(() {
+      _counter = 0;
+    });
+  }
+
+  void _toggleImage() {
+    if (_isFirstImage) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+
+    setState(() {
+      _isFirstImage = !_isFirstImage;
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Flutter Coursework 1"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.brightness_6),
+            onPressed: widget.toggleTheme,
+          ),
+        ],
       ),
 
-      darkTheme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: Colors.black,
-      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
 
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Theme Demo'),
-        ),
-        body: Center(
-          child: SizedBox(
-            width: 340,
-            child: Column(
+            /// COUNTER TITLE
+            const Text(
+              "Counter Value",
+              style: TextStyle(fontSize: 20),
+            ),
+
+            const SizedBox(height: 10),
+
+            /// COUNTER NUMBER
+            Text(
+              "$_counter",
+              style: const TextStyle(
+                fontSize: 48,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            /// COUNTER BUTTONS
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 500),
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 22),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white : Colors.blueGrey[100],
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Column(
-                    children: const [
-                      Icon(Icons.phone_iphone, size: 42, color: Colors.black54),
-                      SizedBox(height: 12),
-                      Text(
-                        'Mobile App Development\nTesting',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.black,
-                        ),
-                      ),
-                      SizedBox(height: 10),
-                      Text(
-                        'Demonstrating theme switching with\nsmooth animations',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: Colors.black54),
-                      ),
-                    ],
-                  ),
+                ElevatedButton(
+                  onPressed: _decrement,
+                  child: const Text("-1"),
                 ),
-
-                const SizedBox(height: 18),
-
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 500),
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.grey[850] : Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Theme Settings',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: isDark ? Colors.white70 : Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.wb_sunny,
-                            size: 28,
-                            color: isDark ? Colors.white30 : Colors.orange,
-                          ),
-                          const SizedBox(width: 14),
-
-                          Row(
-                            children: [
-                              Text(
-                                isDark ? 'ON' : 'OFF',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.blueAccent : Colors.grey,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Switch(
-                                value: isDark,
-                                onChanged: (val) {
-                                  setThemeMode(val ? ThemeMode.dark : ThemeMode.light);
-                                },
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(width: 14),
-                          Icon(
-                            Icons.nightlight_round,
-                            size: 28,
-                            color: isDark ? Colors.amber : Colors.black26,
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 6),
-                      Text(
-                        isDark ? 'Dark Mode' : 'Light Mode',
-                        style: TextStyle(
-                          color: isDark ? Colors.white70 : Colors.black54,
-                        ),
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: () => setThemeMode(ThemeMode.light),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isDark ? Colors.grey[800] : Colors.blue,
-                                foregroundColor: isDark ? Colors.blue[200] : Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                              ),
-                              child: const Text('Light'),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: () => setThemeMode(ThemeMode.dark),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isDark ? Colors.blue : Colors.grey[300],
-                                foregroundColor: isDark ? Colors.white : Colors.blueGrey[700],
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                              ),
-                              child: const Text('Dark'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                const SizedBox(width: 10),
+                ElevatedButton(
+                  onPressed: _increment,
+                  child: const Text("+1"),
+                ),
+                const SizedBox(width: 10),
+                ElevatedButton(
+                  onPressed: _reset,
+                  child: const Text("Reset"),
                 ),
               ],
             ),
-          ),
+
+            const SizedBox(height: 40),
+
+            /// ANIMATED IMAGE
+            FadeTransition(
+              opacity: _animation,
+              child: Image.asset(
+                _isFirstImage
+                    ? "assets/cat.jpg"
+                    : "assets/dog.jpg",
+                height: 200,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: _toggleImage,
+              child: const Text("Toggle Image"),
+            ),
+          ],
         ),
       ),
     );
